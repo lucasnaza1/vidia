@@ -1,4 +1,4 @@
-package services;
+package br.com.nazadev.vidia.services;
 
 import java.io.IOException;
 import java.net.URI;
