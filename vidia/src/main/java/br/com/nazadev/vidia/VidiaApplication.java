@@ -9,7 +9,6 @@ import br.com.nazadev.vidia.services.ConsumoAPI;
 
 @SpringBootApplication
 public class VidiaApplication implements CommandLineRunner {
-
 	public static void main(String[] args) {
 		SpringApplication.run(VidiaApplication.class, args);
 	}
