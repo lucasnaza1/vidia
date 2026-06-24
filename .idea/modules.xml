@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/vidia.iml" filepath="$PROJECT_DIR$/.idea/vidia.iml" />
+      <module fileurl="file://$PROJECT_DIR$/vidia/vidia.iml" filepath="$PROJECT_DIR$/vidia/vidia.iml" />
     </modules>
   </component>
 </project>
