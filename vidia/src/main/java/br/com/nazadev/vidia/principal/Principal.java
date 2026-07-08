@@ -3,12 +3,12 @@ package br.com.nazadev.vidia.principal;
 import br.com.nazadev.vidia.model.DadosEpisodio;
 import br.com.nazadev.vidia.model.DadosSerie;
 import br.com.nazadev.vidia.model.DadosTemporada;
+import br.com.nazadev.vidia.model.Episodio;
 import br.com.nazadev.vidia.services.ConsumoAPI;
 import br.com.nazadev.vidia.services.ConversorDados;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class Principal {
 
@@ -36,12 +36,67 @@ public class Principal {
         }
         temporadas.forEach(System.out::println);
 
-//        for(int i = 0; i < dados.totalTemporadas(); i++){
-//            List<DadosEpisodio> episodiosTemporada = temporadas.get(i).episodios();
-//            for(int j = 0; j < episodiosTemporada.size(); j++){
-//                System.out.println(episodiosTemporada.get(j).titulo());
-//            }
-//        }
         temporadas.forEach(t -> t.episodios().forEach(e -> System.out.println(e.titulo())));
-    }
+
+        List<DadosEpisodio> dadosEpisodios = temporadas.stream()
+                .flatMap(t -> t.episodios().stream())
+                .toList();
+
+        System.out.println("\n OS 10 MELHORES AVALIADOS \n");
+        dadosEpisodios.stream()
+                .filter(e -> !e.avaliacao().equalsIgnoreCase("N/A"))
+                .sorted(Comparator.comparing(DadosEpisodio::avaliacao).reversed())
+                .limit(10)
+                .map(e -> e.titulo().toUpperCase())
+                .forEach(System.out::println);
+
+        List<Episodio> listaEpisodios = temporadas.stream()
+                .flatMap(t -> t.episodios().stream()
+                        .map(d -> new Episodio(t.temporada(), d)))
+                .collect(Collectors.toList());
+
+        listaEpisodios.forEach(System.out::println);
+
+//        System.out.println("A partir de que ano você deseja ver os episódios? ");
+//        var ano = leitura.nextInt();
+//        leitura.nextLine();
+//
+//        LocalDate dataBusca = LocalDate.of(ano, 1, 1);
+//
+//        DateTimeFormatter formatador = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+//
+//        listaEpisodios.stream()
+//                .filter(e -> e.getDataLancamento() != null && e.getDataLancamento().isAfter(dataBusca))
+//                .forEach(e -> System.out.println(
+//                    "Temporada: " + e.getTemporada() + "\n" +
+//                            "Episodio: " + e.getNumeroEpisodio() + "\n" +
+//                            "Data Lançamento: " + e.getDataLancamento().format(formatador)
+//                ));
+        System.out.println("Digite um trecho do titulo do episodio: ");
+
+        var trechoTitulo = leitura.nextLine();
+
+        Optional<Episodio> episodioBuscado = listaEpisodios.stream()
+                .filter(e -> e.getTitulo().toUpperCase().contains(trechoTitulo.toUpperCase()))
+                .findFirst();
+
+        if(episodioBuscado.isPresent()){
+            System.out.printf("Episodio %s encontrado na temporada %s", episodioBuscado.get().getTitulo(),episodioBuscado.get().getTemporada());
+        } else {
+            System.out.println("Episodio não encontrado");
+        }
+
+        Map<Integer, Double> avaliacoesPorTemporada = listaEpisodios.stream()
+                .filter(e -> e.getAvaliacao() > 0.0)
+                .collect(Collectors.groupingBy(Episodio::getTemporada,
+                        Collectors.averagingDouble(Episodio::getAvaliacao)));
+
+        System.out.println(avaliacoesPorTemporada);
+
+        DoubleSummaryStatistics est = listaEpisodios.stream()
+                .filter(e -> e.getAvaliacao() > 0.0)
+                .collect(Collectors.summarizingDouble(Episodio::getAvaliacao));
+        System.out.printf("Média: %.2f\n" + "Melhor Episódio: %s\n" + "Pior Episódio: %s\n" +
+                "Quantidade de Episodios: %s\n", est.getAverage(), est.getMax(), est.getMin(), est.getCount() );
+}
 }
